@@ -1,14 +1,43 @@
-# LatBel (Background Media Playback)
+// ==UserScript==
+// @name         Pemutaran Audio & Video Latar Belakang
+// @namespace    http://tampermonkey.net/
+// @version      1.3
+// @description  Mengizinkan audio dan video diputar dilatar belakang.
+// @author       You
+// @match        *://*/*
+// @grant        none
+// @run-at       document-start
+// ==/UserScript==
 
-LatBel is a lightweight Userscript designed to maintain uninterrupted audio and video playback across web applications. LatBel prevents websites and browser engines from automatically pausing media when switching tabs, minimizing the browser, or locking your device screen.
+(function() {
+    'use strict';
 
-## Installation
+    // 1. blocking something 
+    Object.defineProperty(document, 'hidden', {value: false, writable: false});
+    Object.defineProperty(document, 'visibilityState', {value: 'visible', writable: false});
 
-1. Install your userscript manager (**Tampermonkey, Violentmonkey, etc**)
-2. Create a new script and paste the `LatBel` script content.
-3. Save and enable the script.
+    const blockEvent = (event) => {
+        event.stopImmediatePropagation();
+    };
 
-## Disclaimer
+    window.addEventListener('visibilitychange', blockEvent, true);
+    window.addEventListener('webkitvisibilitychange', blockEvent, true);
+    window.addEventListener('pagehide', blockEvent, true);
+    window.addEventListener('blur', blockEvent, true);
 
-This project is intended for personal use and educational purposes to improve user experience on background-restricted web media players.
-*(made by AI, so please don't rush)*
+    // 2. avoiding video to pause
+    document.addEventListener('pause', (event) => {
+        const target = event.target;
+        
+        // confirm video tag
+        if (target && target.tagName === 'VIDEO') {
+            // logic for device
+            if (!document.hasFocus()) {
+                // give less delay
+                setTimeout(() => {
+                    target.play().catch(err => console.log('Gagal auto-play:', err));
+                }, 50);
+            }
+        }
+    }, true);
+})();
